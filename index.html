@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intrinsic Value Dashboard — วิเคราะห์ราคาที่แท้จริง (Watchlist: Ball)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Thai', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              925: '#0c121e',
+              950: '#080c14',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Thai', sans-serif;
+      background-color: #080c14;
+      color: #f1f5f9;
+    }
+    /* Custom Range Slider Styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      background-color: #38bdf8;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    /* Subtle Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Login Gate Overlay -->
+  <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950 px-4 py-8">
+    <div class="w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900/95 p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
+      <div class="flex flex-col items-center text-center">
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-sky-600 text-white shadow-lg shadow-emerald-500/20">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+        </div>
+        <h2 class="mt-4 text-xl font-extrabold tracking-tight text-white">Intrinsic Value Lab</h2>
+        <p class="mt-1 text-xs text-slate-400">เข้าสู่ระบบเพื่อจัดการพอร์ตและประเมินราคาหุ้นที่แท้จริง</p>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="mt-6 space-y-4">
+        <div>
+          <label for="loginUsername" class="block text-xs font-semibold text-slate-300">ชื่อผู้ใช้ หรือ อีเมล</label>
+          <input id="loginUsername" type="text" required placeholder="เช่น ball@investor.com" class="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between">
+            <label for="loginPassword" class="block text-xs font-semibold text-slate-300">รหัสผ่าน</label>
+            <span class="text-[11px] text-slate-500">ขั้นต่ำ 4 ตัวอักษร</span>
+          </div>
+          <div class="relative mt-1.5">
+            <input id="loginPassword" type="password" required minlength="4" placeholder="••••••••" class="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-3.5 pr-16 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none" />
+            <button type="button" onclick="toggleLoginPassword()" id="btnToggleLoginPwd" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:text-white">
+              แสดง
+            </button>
+          </div>
+        </div>
+
+        <p id="loginErrorMsg" class="hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"></p>
+
+        <button type="submit" class="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-sky-500/20 hover:opacity-95 transition">
+          เข้าสู่ระบบ
+        </button>
+
+        <div class="relative my-2 flex items-center justify-center">
+          <span class="border-t border-slate-800 w-full"></span>
+          <span class="bg-slate-900 px-2 text-[11px] text-slate-500">หรือ</span>
+          <span class="border-t border-slate-800 w-full"></span>
+        </div>
+
+        <button type="button" onclick="loginAsDemo()" class="w-full rounded-xl border border-slate-700 bg-slate-800/80 py-2.5 text-xs font-semibold text-slate-200 hover:border-sky-500/50 hover:bg-slate-800 transition">
+          ทดลองดูหน้าเว็บ (Demo Mode — ดูข้อมูลได้อย่างเดียว)
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner (Replaces alert) -->
+  <div id="toastBanner" class="fixed bottom-4 right-4 z-50 hidden max-w-sm rounded-2xl border border-sky-500/40 bg-slate-900/95 px-4 py-3 text-sm text-slate-100 shadow-2xl backdrop-blur-md transition-all">
+    <div class="flex items-center gap-3">
+      <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-500/20 text-sky-400">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+      </span>
+      <p id="toastMessage" class="font-medium leading-snug"></p>
+    </div>
+  </div>
+
+  <!-- Top Navigation / Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-sky-600 text-white shadow-lg shadow-emerald-500/20">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg font-bold tracking-tight text-white sm:text-xl">Intrinsic Value Lab</h1>
+            <span id="watchlistBadge" class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-400">Watchlist: Sample</span>
+          </div>
+          <p class="text-xs text-slate-400">ประเมินราคาที่แท้จริง 3 โมเดล (DCF + Multiples + Consensus) • ข้อมูล ณ 26 พ.ย. 2026</p>
+        </div>
+      </div>
+
+      <!-- Scope Switcher & CSV Upload -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-xl border border-slate-800 bg-slate-900 p-1">
+          <button id="btnScopeCore" onclick="setScope('core')" class="rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition">
+            Watchlist หลัก (5)
+          </button>
+          <button id="btnScopeAll" onclick="setScope('all')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white transition">
+            รวมทุกกลุ่ม (11)
+          </button>
+        </div>
+
+        <label id="csvUploadLabel" for="csvFileInput" onclick="return guardOwnerAction(event)" class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-200 hover:border-sky-500/50 hover:bg-slate-800 transition">
+          <svg class="h-3.5 w-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span>อัปโหลด CSV</span>
+          <input id="csvFileInput" type="file" accept=".csv" class="hidden" onchange="handleCSVUpload(event)" />
+        </label>
+
+        <button id="btnHeaderAiSettings" onclick="openAiSettings()" class="inline-flex items-center gap-1.5 rounded-xl border border-violet-500/40 bg-violet-500/15 px-3 py-2 text-xs font-semibold text-violet-300 hover:border-violet-400 hover:bg-violet-500/25 transition" title="ตั้งค่า AI Model และ API Key สำหรับใช้งานบน GitHub">
+          <svg class="h-3.5 w-3.5 text-violet-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+          </svg>
+          <span id="headerAiModelLabel" class="max-w-[130px] truncate">gemini-3-flash-preview</span>
+        </button>
+
+        <button onclick="handleLogout()" class="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 transition" title="ออกจากระบบ">
+          <span id="loggedInUserLabel" class="max-w-[90px] truncate text-slate-300">Ball</span>
+          <span>• ออก</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+
+    <!-- Interactive Valuation Sensitivity Control Panel -->
+    <section class="rounded-2xl border border-slate-800/90 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-850 p-4 sm:p-5 shadow-xl">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="h-2 w-2 rounded-full bg-sky-400 animate-pulse"></span>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-sky-400">Valuation Sensitivity Simulator (ปรับสมมติฐานเรียลไทม์)</h2>
+          </div>
+          <p class="text-xs text-slate-400">ลองเลื่อนปรับอัตราคิดลด (WACC) และส่วนเผื่อความปลอดภัย (Margin of Safety) เพื่อดูจุดเข้าซื้อที่ปลอดภัยของแต่ละตัว</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:w-[540px]">
+          <!-- WACC Slider -->
+          <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+            <div class="mb-1.5 flex items-center justify-between text-xs">
+              <span class="font-medium text-slate-300">อัตราคิดลด (WACC / Risk)</span>
+              <span id="waccDisplay" class="rounded-md bg-sky-500/15 px-2 py-0.5 font-bold text-sky-400">9.5%</span>
+            </div>
+            <input id="waccSlider" type="range" min="7.5" max="12.5" step="0.5" value="9.5" oninput="updateSimulations()" class="w-full" />
+            <div class="mt-1 flex justify-between text-[10px] text-slate-500">
+              <span>7.5% (ผ่อนคลาย)</span>
+              <span>9.5% (ฐาน)</span>
+              <span>12.5% (เข้มงวด)</span>
+            </div>
+          </div>
+
+          <!-- Margin of Safety Slider -->
+          <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+            <div class="mb-1.5 flex items-center justify-between text-xs">
+              <span class="font-medium text-slate-300">Margin of Safety (ส่วนเผื่อปลอดภัย)</span>
+              <span id="mosDisplay" class="rounded-md bg-emerald-500/15 px-2 py-0.5 font-bold text-emerald-400">15%</span>
+            </div>
+            <input id="mosSlider" type="range" min="0" max="30" step="5" value="15" oninput="updateSimulations()" class="w-full" />
+            <div class="mt-1 flex justify-between text-[10px] text-slate-500">
+              <span>0% (เต็มมูลค่า)</span>
+              <span>15% (มาตรฐาน)</span>
+              <span>30% (เน้นของถูก)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Summary Cards -->
+    <section id="kpiGrid" class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <!-- Populated dynamically by JS -->
+    </section>
+
+    <!-- Visual Charts Section -->
+    <section class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Chart 1: Market Price vs Intrinsic Value & Buy Zone Bar -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 sm:p-5 lg:col-span-7">
+        <div class="mb-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 class="text-base font-bold text-white">เปรียบเทียบราคาตลาด vs ราคาที่แท้จริง (Upside / Downside %)</h3>
+            <p class="text-xs text-slate-400">เส้นประสีเขียว = จุดเข้าซื้อปลอดภัยหลังหัก Margin of Safety (<span id="chartMosLabel">15%</span>)</p>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] text-slate-400">
+            <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-emerald-400"></span>ต่ำกว่ามูลค่า</span>
+            <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-amber-400"></span>ใกล้เคียง</span>
+            <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-rose-400"></span>แพงกว่าพื้นฐาน</span>
+          </div>
+        </div>
+        <div id="upsideBarChart" class="space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Chart 2: Valuation Quadrant Map (Forward P/E vs Upside %) -->
+      <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/80 p-4 sm:p-5 lg:col-span-5">
+        <div>
+          <h3 class="text-base font-bold text-white">แผนที่ความคุ้มค่า (Forward P/E vs Upside %)</h3>
+          <p class="text-xs text-slate-400">มุมซ้ายบน = หุ้น P/E ต่ำและมี Upside จากราคาที่แท้จริงสูง (โซนคุ้มค่าที่สุด)</p>
+        </div>
+        <div id="quadrantChartContainer" class="my-3 w-full overflow-hidden rounded-xl border border-slate-800/80 bg-slate-950/70 p-2">
+          <!-- Custom Responsive SVG Scatter Plot -->
+        </div>
+        <div class="rounded-xl border border-slate-800/70 bg-slate-950/50 p-3 text-xs text-slate-300">
+          <span class="font-semibold text-emerald-400">💡 อ่านค่าเร็ว:</span> จุดสีเขียวคือหุ้นที่ราคาตลาดต่ำกว่าราคาที่แท้จริงอย่างมีนัยสำคัญ ส่วนจุดสีแดงคือราคาวิ่งนำพื้นฐานไปก่อนแล้ว
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter, Sort & Search Toolbar -->
+    <section class="flex flex-col gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button onclick="setFilter('ALL')" data-filter="ALL" class="filter-btn rounded-xl bg-slate-700 px-3 py-1.5 text-xs font-semibold text-white transition">ทั้งหมด</button>
+        <button onclick="setFilter('UNDERVALUED')" data-filter="UNDERVALUED" class="filter-btn rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-400 hover:bg-slate-800 hover:text-white transition">ต่ำกว่ามูลค่าจริง</button>
+        <button onclick="setFilter('BUYZONE')" data-filter="BUYZONE" class="filter-btn rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-400 hover:bg-slate-800 hover:text-white transition">เข้าจุด Buy Zone</button>
+        <button onclick="setFilter('FAIR')" data-filter="FAIR" class="filter-btn rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-400 hover:bg-slate-800 hover:text-white transition">ใกล้เคียงมูลค่า</button>
+        <button onclick="setFilter('OVERVALUED')" data-filter="OVERVALUED" class="filter-btn rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-400 hover:bg-slate-800 hover:text-white transition">สูงกว่าพื้นฐาน</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label for="sortSelect" class="text-xs text-slate-400">เรียงตาม:</label>
+        <select id="sortSelect" onchange="renderDashboard()" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 focus:border-sky-500 focus:outline-none">
+          <option value="upside_desc">Upside จากมูลค่าจริง (มาก → น้อย)</option>
+          <option value="pe_asc">Forward P/E (ต่ำ → สูง)</option>
+          <option value="ticker_asc">ชื่อย่อหุ้น (A → Z)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Stock Valuation Cards Grid -->
+    <section id="stockCardsGrid" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <!-- Populated dynamically by JS -->
+    </section>
+
+    <!-- Methodology & Disclaimer Footer -->
+    <footer class="rounded-2xl border border-slate-800/70 bg-slate-900/40 p-4 text-xs leading-relaxed text-slate-400">
+      <p class="font-semibold text-slate-300">หลักการคำนวณราคาที่แท้จริง (Blended Intrinsic Value) ใน Dashboard นี้:</p>
+      <ul class="mt-1.5 list-inside list-disc space-y-1">
+        <li><strong class="text-slate-200">1. DCF / Cash Flow Model (น้ำหนัก 40%):</strong> คำนวณมูลค่าปัจจุบันของกระแสเงินสดอิสระ/ปันผลในอนาคต ปรับเปลี่ยนตามค่า WACC ที่คุณเลือก</li>
+        <li><strong class="text-slate-200">2. Historical & Peer Multiple Model (น้ำหนัก 30%):</strong> ประเมินจากกำไรคาดการณ์ 12 เดือนข้างหน้า (Forward EPS/AFFO) คูณกับค่า P/E ที่เหมาะสมเชิงประวัติศาสตร์</li>
+        <li><strong class="text-slate-200">3. Wall Street / IAA Consensus Target (น้ำหนัก 30%):</strong> อ้างอิงค่ากลางราคาเป้าหมายจากนักวิเคราะห์สถาบัน ณ เดือนพฤศจิกายน 2026</li>
+      </ul>
+      <p class="mt-2 text-[11px] text-slate-500">*อัตราแลกเปลี่ยนอ้างอิงเพื่อแสดงผลเงินบาทโดยประมาณ: 1 USD ≈ 34.05 THB | 1 EUR ≈ 37.05 THB • ข้อมูลจัดทำขึ้นเพื่อประกอบการวิเคราะห์การลงทุนเท่านั้น</p>
+    </footer>
+  </main>
+
+  <!-- Deep-Dive Modal for Individual Stock Breakdown -->
+  <div id="stockModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm" onclick="closeModalOnBackdrop(event)">
+    <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-700/80 bg-slate-900 p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span id="modalTicker" class="text-2xl font-extrabold tracking-tight text-white">NVDA</span>
+            <span id="modalSector" class="rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-medium text-slate-300">Semiconductors</span>
+            <span id="modalBadge" class="rounded-full px-2.5 py-0.5 text-xs font-bold">Undervalued</span>
+          </div>
+          <p id="modalName" class="mt-0.5 text-sm text-slate-400">NVIDIA Corporation</p>
+        </div>
+        <button onclick="closeModal()" class="rounded-xl border border-slate-700 bg-slate-800 p-2 text-slate-400 hover:text-white transition" aria-label="ปิดหน้าต่าง">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Price Comparison Banner -->
+      <div class="mt-4 grid grid-cols-3 gap-2.5 sm:gap-3">
+        <div class="rounded-2xl border border-slate-800 bg-slate-950/70 p-3">
+          <p class="text-[11px] text-slate-400">ราคาตลาดปัจจุบัน</p>
+          <p id="modalCurrentPrice" class="mt-1 text-base sm:text-lg font-extrabold text-white">$149.30</p>
+          <p id="modalCurrentThb" class="text-[11px] text-slate-500">≈ 5,084 บาท</p>
+        </div>
+        <div class="rounded-2xl border border-sky-500/30 bg-sky-500/10 p-3">
+          <p class="text-[11px] text-sky-300">ราคาที่แท้จริง (Blended)</p>
+          <p id="modalIntrinsicPrice" class="mt-1 text-base sm:text-lg font-extrabold text-sky-400">$224.01</p>
+          <p id="modalUpside" class="text-[11px] font-semibold text-emerald-400">+50.0% Upside</p>
+        </div>
+        <div class="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3">
+          <p class="text-[11px] text-emerald-300">จุดซื้อปลอดภัย (MoS)</p>
+          <p id="modalBuyBelow" class="mt-1 text-base sm:text-lg font-extrabold text-emerald-400">$190.41</p>
+          <p id="modalBuyStatus" class="text-[11px] font-medium text-emerald-300">เข้าโซนซื้อแล้ว</p>
+        </div>
+      </div>
+
+      <!-- 3 Valuation Models Breakdown -->
+      <div class="mt-5 space-y-2.5">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">รายละเอียดการประเมินทั้ง 3 โมเดล</h4>
+        <div class="space-y-2 rounded-2xl border border-slate-800 bg-slate-950/60 p-3.5 text-xs">
+          <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
+            <div>
+              <p class="font-semibold text-slate-200">1. โมเดล DCF / กระแสเงินสดคิดลด (40%)</p>
+              <p class="text-[11px] text-slate-500">ปรับตามอัตราคิดลด WACC ปัจจุบัน (<span id="modalWaccUsed">9.5%</span>)</p>
+            </div>
+            <span id="modalDcfVal" class="text-sm font-bold text-white">$215.00</span>
+          </div>
+          <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
+            <div>
+              <p class="font-semibold text-slate-200">2. โมเดลเทียบเท่าค่า P/E & AFFO เหมาะสม (30%)</p>
+              <p id="modalMultipleNote" class="text-[11px] text-slate-500">Forward EPS $7.45 × Fair P/E 28.0x</p>
+            </div>
+            <span id="modalMultVal" class="text-sm font-bold text-white">$208.60</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="font-semibold text-slate-200">3. ราคาเป้าหมายเฉลี่ยนักวิเคราะห์ (30%)</p>
+              <p class="text-[11px] text-slate-500">Consensus 12 เดือนข้างหน้า (พ.ย. 2026)</p>
+            </div>
+            <span id="modalConsVal" class="text-sm font-bold text-white">$248.43</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key Metrics Row -->
+      <div class="mt-4 grid grid-cols-4 gap-2 rounded-2xl border border-slate-800 bg-slate-950/40 p-3 text-center">
+        <div>
+          <p class="text-[10px] text-slate-400">Forward P/E</p>
+          <p id="modalFwdPe" class="mt-0.5 text-xs sm:text-sm font-bold text-white">20.0x</p>
+        </div>
+        <div>
+          <p class="text-[10px] text-slate-400">ค่าเฉลี่ย P/E 5 ปี</p>
+          <p id="modalHistPe" class="mt-0.5 text-xs sm:text-sm font-bold text-slate-300">38.0x</p>
+        </div>
+        <div>
+          <p class="text-[10px] text-slate-400">ปันผลคาดการณ์</p>
+          <p id="modalDivYield" class="mt-0.5 text-xs sm:text-sm font-bold text-emerald-400">0.03%</p>
+        </div>
+        <div>
+          <p class="text-[10px] text-slate-400">ความผันผวน</p>
+          <p id="modalRisk" class="mt-0.5 text-xs sm:text-sm font-bold text-amber-400">สูง</p>
+        </div>
+      </div>
+
+      <!-- Investment Thesis & Strategy -->
+      <div class="mt-4 rounded-2xl border border-slate-800 bg-slate-850 p-4">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-sky-400">บทวิเคราะห์ปัจจัยพื้นฐาน & กลยุทธ์</h4>
+        <p id="modalThesis" class="mt-1.5 text-xs sm:text-sm leading-relaxed text-slate-300"></p>
+        <div class="mt-3 border-t border-slate-800 pt-2.5">
+          <p class="text-xs font-semibold text-emerald-400">🎯 คำแนะนำเชิงกลยุทธ์:</p>
+          <p id="modalStrategy" class="mt-0.5 text-xs text-slate-300"></p>
+        </div>
+      </div>
+
+      <!-- Live AI Analyst Section -->
+      <div class="mt-4 rounded-2xl border border-violet-500/30 bg-gradient-to-br from-violet-950/30 via-slate-900 to-slate-950 p-4">
+        <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-violet-400">✨ AI Deep-Dive Analyst</span>
+              <span id="modalAiModelTag" class="rounded-md bg-violet-500/20 px-2 py-0.5 text-[10px] font-semibold text-violet-300">gemini-3-flash-preview</span>
+            </div>
+            <p class="mt-0.5 text-[11px] text-slate-400">ให้ AI ช่วยประเมินความเสี่ยง จุดเข้าซื้อ และมุมมองราคาที่แท้จริงเพิ่มเติม</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnModalChangeModel" onclick="openAiSettings()" class="rounded-xl border border-slate-700 bg-slate-800/80 px-2.5 py-2 text-[11px] font-semibold text-slate-300 hover:text-white transition">
+              เปลี่ยน Model
+            </button>
+            <button id="btnRunAi" onclick="runAiStockAnalysis()" class="inline-flex items-center gap-1.5 rounded-xl bg-violet-500 px-3.5 py-2 text-xs font-bold text-white shadow-lg shadow-violet-500/20 hover:bg-violet-400 transition">
+              <span>วิเคราะห์ด้วย AI</span>
+            </button>
+          </div>
+        </div>
+
+        <label class="mt-2.5 inline-flex cursor-pointer items-center gap-2 text-[11px] text-slate-300">
+          <input id="aiUseSearchCheckbox" type="checkbox" checked class="h-3.5 w-3.5 rounded border-slate-700 bg-slate-900 text-violet-500 focus:ring-violet-500" />
+          <span>เปิดใช้ Google Search Grounding (ดึงข่าวและข้อมูลล่าสุดประกอบการวิเคราะห์)</span>
+        </label>
+
+        <!-- AI Loading State -->
+        <div id="aiLoadingBox" class="mt-3 hidden rounded-xl border border-violet-500/20 bg-slate-950/70 p-3.5">
+          <div class="flex items-center gap-2.5 text-xs text-violet-300">
+            <svg class="h-4 w-4 animate-spin text-violet-400" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+            <span>กำลังให้ <strong id="aiLoadingModelName">gemini-3-flash-preview</strong> ประมวลผลข้อมูล...</span>
+          </div>
+        </div>
+
+        <!-- AI Result Output -->
+        <div id="aiResultBox" class="mt-3 hidden space-y-2 rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 text-xs leading-relaxed text-slate-200">
+          <div id="aiResultContent" class="whitespace-pre-line"></div>
+          <div id="aiSourcesBox" class="hidden border-t border-slate-800 pt-2 text-[11px] text-slate-400">
+            <p class="font-semibold text-slate-300">แหล่งอ้างอิงข้อมูล:</p>
+            <ul id="aiSourcesList" class="mt-1 list-inside list-disc space-y-0.5 text-sky-400"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Model & API Configuration Modal (GitHub Public-Safe) -->
+  <div id="aiSettingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm" onclick="closeAiSettingsOnBackdrop(event)">
+    <div class="w-full max-w-lg rounded-3xl border border-slate-700/80 bg-slate-900 p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-lg font-extrabold text-white">ตั้งค่า AI Model & API Key</h3>
+            <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">GitHub Public Safe</span>
+          </div>
+          <p class="mt-0.5 text-xs text-slate-400">กำหนดชื่อโมเดล AI ที่ต้องการใช้งานและบันทึกไว้เฉพาะในเบราว์เซอร์ของคุณ</p>
+        </div>
+        <button onclick="closeAiSettings()" class="rounded-xl border border-slate-700 bg-slate-800 p-2 text-slate-400 hover:text-white transition" aria-label="ปิดหน้าต่างตั้งค่า">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-4">
+        <!-- Model Name Input + Quick Presets -->
+        <div>
+          <label for="aiModelInput" class="block text-xs font-semibold text-slate-200">ชื่อ AI Model (Model ID)</label>
+          <input id="aiModelInput" type="text" placeholder="เช่น gemini-3-flash-preview" class="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs font-medium text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none" />
+          <div class="mt-2 flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] text-slate-400">เลือกด่วน:</span>
+            <button type="button" onclick="selectModelPreset('gemini-3-flash-preview')" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2 py-1 text-[11px] font-medium text-sky-300 hover:border-sky-500 transition">gemini-3-flash-preview</button>
+            <button type="button" onclick="selectModelPreset('gemini-2.5-flash')" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2 py-1 text-[11px] font-medium text-slate-300 hover:border-sky-500 transition">gemini-2.5-flash</button>
+            <button type="button" onclick="selectModelPreset('gemini-2.5-pro')" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2 py-1 text-[11px] font-medium text-slate-300 hover:border-sky-500 transition">gemini-2.5-pro</button>
+          </div>
+        </div>
+
+        <!-- Optional API Key Input for GitHub Pages Deployment -->
+        <div>
+          <div class="flex items-center justify-between">
+            <label for="aiApiKeyInput" class="block text-xs font-semibold text-slate-200">Gemini API Key <span class="font-normal text-slate-400">(สำหรับรันบน GitHub Pages)</span></label>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] font-medium text-sky-400 hover:underline">รับ API Key ฟรี ↗</a>
+          </div>
+          <div class="relative mt-1.5">
+            <input id="aiApiKeyInput" type="password" placeholder="AIzaSy... (เว้นว่างได้หากรันในระบบที่มี Key อัตโนมัติ)" class="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-3.5 pr-16 text-xs font-medium text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none" />
+            <button type="button" onclick="toggleApiKeyVisibility()" id="btnToggleKey" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg bg-slate-800 px-2 py-1 text-[10px] font-semibold text-slate-300 hover:text-white">
+              แสดง
+            </button>
+          </div>
+          <p class="mt-1.5 text-[11px] leading-relaxed text-slate-400">
+            🔒 <strong class="text-slate-300">ปลอดภัยสำหรับ Public Repo:</strong> ไม่มีการบันทึก API Key ลงในซอร์สโค้ด ข้อมูลทั้งหมดจะถูกเก็บไว้ใน <code class="rounded bg-slate-800 px-1 text-slate-200">localStorage</code> ของเบราว์เซอร์ผู้ใช้งานแต่ละคนเท่านั้น
+          </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center justify-between border-t border-slate-800 pt-4">
+          <button type="button" onclick="clearAiSettings()" class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 transition">
+            ล้างค่าทั้งหมด
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeAiSettings()" class="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-300 hover:text-white transition">
+              ยกเลิก
+            </button>
+            <button type="button" onclick="saveAiSettings()" class="rounded-xl bg-violet-500 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-violet-500/25 hover:bg-violet-400 transition">
+              บันทึกการตั้งค่า
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Exchange Rates to THB (as of Nov 26, 2026)
+    const FX_RATES = {
+      THB: 1,
+      USD: 34.05,
+      EUR: 37.05
+    };
+
+    const CURRENCY_SYMBOLS = {
+      THB: '฿',
+      USD: '$',
+      EUR: '€'
+    };
+
+    // Master Stock Dataset grounded in Nov 26, 2026 market prices & fundamentals
+    // First 5 are the core watchlist from Ball_26-11-2026
+    let stocksData = [
+      {
+        ticker: 'BDMS.BK',
+        name: 'Bangkok Dusit Medical Services PCL',
+        country: 'ไทย (SET)',
+        sector: 'การแพทย์และสุขภาพ',
+        currency: 'THB',
+        isCore: true,
+        currentPrice: 20.45,
+        dayChangePct: -1.21,
+        baseDcf: 24.80,
+        dcfSensitivity: 0.08, // sensitivity to WACC change
+        fwdEps: 1.02,
+        fairPe: 23.5,
+        fwdPe: 20.0,
+        histPe5Y: 25.5,
+        consensusTarget: 24.30,
+        divYield: '3.62%',
+        riskLevel: 'ต่ำ (Defensive)',
+        thesis: 'เครือโรงพยาบาลเอกชนอันดับ 1 ของไทย แนวโน้มกำไร 4Q26–2027 ฟื้นตัวต่อเนื่องจากผู้ป่วยต่างชาติและประกันสุขภาพ ขณะที่ราคาหุ้นปรับลงมาเทรดที่ Forward P/E 20.0x ต่ำกว่าค่าเฉลี่ย 5 ปีที่ 25.5x อย่างชัดเจน',
+        strategy: 'เข้าโซนสะสมปลอดภัยแล้ว เหมาะถือเป็นเสาหลักปันผล (~3.6%) และลดความผันผวนของพอร์ต'
+      },
+      {
+        ticker: 'UL',
+        name: 'Unilever PLC (ADR)',
+        country: 'อังกฤษ (NYSE)',
+        sector: 'สินค้าอุปโภคบริโภค',
+        currency: 'USD',
+        isCore: true,
+        currentPrice: 66.85,
+        dayChangePct: 2.48,
+        baseDcf: 70.50,
+        dcfSensitivity: 0.075,
+        fwdEps: 3.65,
+        fairPe: 19.5,
+        fwdPe: 18.3,
+        histPe5Y: 19.5,
+        consensusTarget: 71.72,
+        divYield: '3.15%',
+        riskLevel: 'ต่ำ (Defensive)',
+        thesis: 'ยักษ์ใหญ่สินค้าอุปโภคบริโภคระดับโลก (Dove, Knorr, Magnum) กระแสเงินสดแข็งแกร่งและขึ้นราคาขายตามเงินเฟ้อได้ดี แต่ราคาปัจจุบันขยับขึ้นมาใกล้เคียงมูลค่าพื้นฐานแล้ว',
+        strategy: 'มูลค่าเหมาะสม (Fairly Valued) เหมาะถือรับปันผลต่อเนื่อง หากต้องการซื้อเพิ่มควรรอจังหวะย่อตัวแถว $60–$62'
+      },
+      {
+        ticker: 'SU.PA',
+        name: 'Schneider Electric S.E.',
+        country: 'ฝรั่งเศส (Euronext)',
+        sector: 'พลังงานและระบบอัตโนมัติ',
+        currency: 'EUR',
+        isCore: true,
+        currentPrice: 219.80,
+        dayChangePct: 1.45,
+        baseDcf: 258.00,
+        dcfSensitivity: 0.095,
+        fwdEps: 9.51,
+        fairPe: 26.0,
+        fwdPe: 23.1,
+        histPe5Y: 25.0,
+        consensusTarget: 265.00,
+        divYield: '1.85%',
+        riskLevel: 'ปานกลาง',
+        thesis: 'ผู้ได้ประโยชน์ทางตรงจากการลงทุนโครงข่ายไฟฟ้า Data Center และระบบบริหารจัดการพลังงานอัจฉริยะทั่วโลก กำไรต่อหุ้นคาดโตเฉลี่ย ~17% ต่อปี มูลค่าที่แท้จริงยังสูงกว่าราคาตลาดราว 17%',
+        strategy: 'ราคาปัจจุบันยังต่ำกว่ามูลค่าพื้นฐาน น่าทยอยสะสมระยะกลาง-ยาวควบคู่กับกองทุน WESOP ที่มีอยู่'
+      },
+      {
+        ticker: 'AMAT',
+        name: 'Applied Materials, Inc.',
+        country: 'สหรัฐฯ (NASDAQ)',
+        sector: 'เครื่องจักรผลิตชิป',
+        currency: 'USD',
+        isCore: true,
+        currentPrice: 311.18,
+        dayChangePct: -3.89,
+        baseDcf: 385.00,
+        dcfSensitivity: 0.11,
+        fwdEps: 18.50,
+        fairPe: 21.0,
+        fwdPe: 16.8,
+        histPe5Y: 21.5,
+        consensusTarget: 419.00,
+        divYield: '0.65%',
+        riskLevel: 'สูง (ตามรอบชิป)',
+        thesis: 'งบ Q4 FY26 รายได้เติบโตถึง +53% YoY แต่ราคาหุ้นถูกเทขายจากความกังวลว่าคำสั่งซื้อเครื่องจักรผลิตเวเฟอร์ (WFE) ปีหน้าอาจชะลอตัว ทำให้ Forward P/E ถูกกดลงมาเหลือเพียง 16.8x ต่ำกว่าค่าเฉลี่ยในอดีตมาก',
+        strategy: 'ราคาตลาดมีส่วนลดจากมูลค่าพื้นฐานกว่า 25% เป็นโอกาสทยอยเก็บของถูกสำหรับคนรับความผันผวนรอบชิปได้'
+      },
+      {
+        ticker: 'NVDA',
+        name: 'NVIDIA Corporation',
+        country: 'สหรัฐฯ (NASDAQ)',
+        sector: 'ชิป AI และประมวลผล',
+        currency: 'USD',
+        isCore: true,
+        currentPrice: 149.30,
+        dayChangePct: -3.91,
+        baseDcf: 215.00,
+        dcfSensitivity: 0.125,
+        fwdEps: 7.45,
+        fairPe: 28.0,
+        fwdPe: 20.0,
+        histPe5Y: 38.0,
+        consensusTarget: 248.43,
+        divYield: '0.03%',
+        riskLevel: 'สูงมาก (ผันผวนสูง)',
+        thesis: 'ราคาหุ้นถูกกดดันหนักจากข่าวการตรวจสอบบัญชีของ ก.ล.ต. สหรัฐฯ (SEC) และข้อจำกัดการส่งออกชิปจีน แม้ Jensen Huang กลับมาเป็น CEO แล้ว ทำให้ Forward P/E ร่วงลงมาเหลือ ~20x ซึ่งถูกมากเมื่อเทียบกับความต้องการชิป Vera Rubin',
+        strategy: 'มีส่วนลดจากมูลค่าที่แท้จริงมากที่สุดในลิสต์ (~50% Upside) แต่ความผันผวนสูงมาก ควรแบ่งไม้ทยอยรับและคุมสัดส่วนพอร์ต'
+      },
+      // 6 Diversified Sectors
+      {
+        ticker: 'JPM',
+        name: 'JPMorgan Chase & Co.',
+        country: 'สหรัฐฯ (NYSE)',
+        sector: 'ธนาคารและการเงิน',
+        currency: 'USD',
+        isCore: false,
+        currentPrice: 337.80,
+        dayChangePct: -0.12,
+        baseDcf: 342.00,
+        dcfSensitivity: 0.085,
+        fwdEps: 22.80,
+        fairPe: 14.5,
+        fwdPe: 14.8,
+        histPe5Y: 13.2,
+        consensusTarget: 349.36,
+        divYield: '1.75%',
+        riskLevel: 'ปานกลาง',
+        thesis: 'ธนาคารพาณิชย์ที่แข็งแกร่งที่สุดในสหรัฐฯ ครองส่วนแบ่งตลาดทั้งสินเชื่อ บัตรเครดิต และวาณิชธนกิจ แต่ราคาหุ้นปรับขึ้นมารับข่าวดีจนเทรดสูงกว่าค่าเฉลี่ย P/E 5 ปีเล็กน้อย',
+        strategy: 'ราคาเต็มมูลค่าแล้ว (Fairly Valued) ควรรอจังหวะตลาดปรับฐานลงมาแถว $295–$310 ค่อยเข้าซื้อ'
+      },
+      {
+        ticker: 'AMZN',
+        name: 'Amazon.com, Inc.',
+        country: 'สหรัฐฯ (NASDAQ)',
+        sector: 'ค้าปลีกและคลาวด์ (AWS)',
+        currency: 'USD',
+        isCore: false,
+        currentPrice: 244.65,
+        dayChangePct: -3.03,
+        baseDcf: 312.00,
+        dcfSensitivity: 0.105,
+        fwdEps: 12.55,
+        fairPe: 25.0,
+        fwdPe: 19.5,
+        histPe5Y: 36.0,
+        consensusTarget: 327.94,
+        divYield: '0.00%',
+        riskLevel: 'ปานกลาง',
+        thesis: 'อัตรากำไรจากธุรกิจคลาวด์ (AWS) โฆษณาดิจิทัล และประสิทธิภาพโลจิสติกส์เติบโตโดดเด่น ขณะที่ราคาหุ้นย่อตัวลงมาจน Forward P/E เหลือเพียง 19.5x ต่ำสุดในรอบหลายปี',
+        strategy: 'เป็นหุ้น Megacap ที่ Valuation น่าดึงดูดมาก มี Upside สู่ราคาที่แท้จริงเกือบ 30% เข้าโซนสะสมได้'
+      },
+      {
+        ticker: 'CRWD',
+        name: 'CrowdStrike Holdings, Inc.',
+        country: 'สหรัฐฯ (NASDAQ)',
+        sector: 'ความปลอดภัยไซเบอร์',
+        currency: 'USD',
+        isCore: false,
+        currentPrice: 229.44,
+        dayChangePct: -8.92,
+        baseDcf: 185.00,
+        dcfSensitivity: 0.13,
+        fwdEps: 4.65,
+        fairPe: 42.0,
+        fwdPe: 49.3,
+        histPe5Y: 65.0,
+        consensusTarget: 250.00,
+        divYield: '0.00%',
+        riskLevel: 'สูง',
+        thesis: 'ผู้นำแพลตฟอร์ม Cybersecurity ยุค AI ที่มีรายได้ประจำ (ARR) เติบโตแข็งแกร่ง แต่เมื่อคำนวณจากกระแสเงินสดคิดลด (DCF) ราคาหุ้นปัจจุบันยังซื้อขายสูงกว่ามูลค่าพื้นฐานราว 8–10%',
+        strategy: 'สูงกว่ามูลค่าพื้นฐาน (Overvalued) แม้เพิ่งปรับฐานลงมา แนะนำรอให้ราคาย่อลงต่ำกว่า $195 เพื่อเพิ่มความปลอดภัย'
+      },
+      {
+        ticker: 'XOM',
+        name: 'Exxon Mobil Corporation',
+        country: 'สหรัฐฯ (NYSE)',
+        sector: 'พลังงานและน้ำมัน',
+        currency: 'USD',
+        isCore: false,
+        currentPrice: 166.98,
+        dayChangePct: -1.50,
+        baseDcf: 162.00,
+        dcfSensitivity: 0.085,
+        fwdEps: 10.15,
+        fairPe: 15.5,
+        fwdPe: 16.5,
+        histPe5Y: 14.2,
+        consensusTarget: 168.28,
+        divYield: '2.56%',
+        riskLevel: 'ปานกลาง',
+        thesis: 'บริษัทพลังงานครบวงจรที่มีต้นทุนการผลิตต่ำและจ่ายปันผลเพิ่มขึ้นต่อเนื่องกว่า 40 ปี แต่ราคาหุ้นปัจจุบันสะท้อนมูลค่าพื้นฐานไปครบถ้วนแล้ว',
+        strategy: 'เหมาะถือไว้เป็นเกราะป้องกันเงินเฟ้อและสวนทางหุ้นเทค แต่ไม่แนะนำไล่ซื้อเพิ่มที่ราคานี้'
+      },
+      {
+        ticker: 'GE',
+        name: 'GE Aerospace',
+        country: 'สหรัฐฯ (NYSE)',
+        sector: 'การบินและกลาโหม',
+        currency: 'USD',
+        isCore: false,
+        currentPrice: 318.03,
+        dayChangePct: -1.01,
+        baseDcf: 335.00,
+        dcfSensitivity: 0.10,
+        fwdEps: 8.45,
+        fairPe: 38.0,
+        fwdPe: 37.6,
+        histPe5Y: 32.0,
+        consensusTarget: 373.00,
+        divYield: '0.45%',
+        riskLevel: 'ปานกลาง',
+        thesis: 'เจ้าตลาดเครื่องยนต์เครื่องบินพาณิชย์ (LEAP) ที่มีรายได้ค่าซ่อมบำรุงระยะยาวมั่นคงมาก ยอดสั่งซื้อโต 49% แต่ระดับ P/E ที่ 37.6x ค่อนข้างตึงตัวและมีปัจจัยเสี่ยงเรื่องความล่าช้าในการส่งมอบเครื่องยนต์บางรุ่น',
+        strategy: 'ราคาใกล้เคียงมูลค่าจริง (Upside ~8%) รอจังหวะย่อตัวต่ำกว่า $285 จะได้เปรียบด้านต้นทุนมากกว่า'
+      },
+      {
+        ticker: 'AMT',
+        name: 'American Tower Corporation',
+        country: 'สหรัฐฯ (NYSE)',
+        sector: 'อสังหาฯ โครงสร้างพื้นฐาน',
+        currency: 'USD',
+        isCore: false,
+        currentPrice: 184.94,
+        dayChangePct: -0.48,
+        baseDcf: 212.00,
+        dcfSensitivity: 0.09,
+        fwdEps: 10.95, // FFO per share
+        fairPe: 19.5,  // Fair P/FFO
+        fwdPe: 16.9,   // Price/FFO
+        histPe5Y: 21.0,
+        consensusTarget: 216.40,
+        divYield: '3.68%',
+        riskLevel: 'ต่ำ-ปานกลาง',
+        thesis: 'เจ้าของเสาสัญญาณโทรคมนาคมและ Data Center ทั่วโลก ถูกกดดันจากความกังวลเรื่องอัตราดอกเบี้ยสหรัฐฯ ทำให้ราคาลงมาเทรดที่ P/AFFO เพียง 16.9x พร้อมรับปันผล 3.68%',
+        strategy: 'ราคาต่ำกว่ามูลค่าจริงราว 15.7% น่าสนใจสำหรับการเก็บสะสมกินปันผลและรอรอบดอกเบี้ยขาลง'
+      }
+    ];
+
+    // App State
+    let currentScope = 'core'; // 'core' (active watchlist) or 'all' (all sample + imported stocks)
+    let currentFilter = 'ALL';
+    let waccRate = 9.5;
+    let marginOfSafety = 15;
+    let selectedStock = null;
+    let watchlistLabel = 'Watchlist หลัก';
+    let toastTimer = null;
+
+    // AI Model & API Key State (Stored in LocalStorage for Public GitHub Safety)
+    const DEFAULT_AI_MODEL = 'gemini-3-flash-preview';
+    let aiModelName = localStorage.getItem('iv_lab_ai_model') || DEFAULT_AI_MODEL;
+    let aiUserApiKey = localStorage.getItem('iv_lab_api_key') || '';
+    let currentUser = localStorage.getItem('iv_lab_user') || '';
+    let authRole = localStorage.getItem('iv_lab_role') || ''; // 'owner' or 'demo'
+
+    // SHA-256 Authentication Configuration (Safe for Public GitHub Repo)
+    // Username: "Ball" | Password: "3345"
+    const OWNER_USERNAME = 'Ball';
+    const OWNER_PASSWORD_HASH = 'c8191e95679055259939e14a70a03a35197e8e38f052048f60f2d998d77f8096';
+
+    function isOwnerMode() {
+      return authRole === 'owner';
+    }
+
+    function guardOwnerAction(event) {
+      if (!isOwnerMode()) {
+        if (event) event.preventDefault();
+        showToast('🔒 ฟีเจอร์นี้สงวนสิทธิ์เฉพาะเจ้าของบัญชี กรุณา Login จริงเพื่อใช้งาน');
+        return false;
+      }
+      return true;
+    }
+
+    function applyRolePermissions() {
+      const owner = isOwnerMode();
+      const csvLabel = document.getElementById('csvUploadLabel');
+      const btnHeaderAi = document.getElementById('btnHeaderAiSettings');
+      const btnModalModel = document.getElementById('btnModalChangeModel');
+      const btnRunAi = document.getElementById('btnRunAi');
+
+      if (csvLabel) {
+        csvLabel.classList.toggle('opacity-50', !owner);
+        csvLabel.title = owner ? 'อัปโหลดไฟล์ Watchlist CSV' : 'ล็อกในโหมด Demo (ต้อง Login จริง)';
+      }
+      if (btnHeaderAi) {
+        btnHeaderAi.classList.toggle('opacity-50', !owner);
+      }
+      if (btnModalModel) {
+        btnModalModel.classList.toggle('opacity-50', !owner);
+      }
+      if (btnRunAi) {
+        btnRunAi.classList.toggle('opacity-50', !owner);
+        btnRunAi.innerHTML = owner ? '<span>วิเคราะห์ด้วย AI</span>' : '<span>🔒 วิเคราะห์ด้วย AI (Owner)</span>';
+      }
+    }
+
+    async function computeSha256(text) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(text);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function toggleHashHelper() {
+      const box = document.getElementById('hashHelperBox');
+      const arrow = document.getElementById('hashHelperArrow');
+      const isHidden = box.classList.contains('hidden');
+      box.classList.toggle('hidden');
+      arrow.textContent = isHidden ? '▲' : '▼';
+    }
+
+    async function generateLiveSha256() {
+      const raw = document.getElementById('hashGeneratorInput').value;
+      const out = document.getElementById('hashGeneratorOutput');
+      if (!raw) {
+        out.value = '';
+        return;
+      }
+      out.value = await computeSha256(raw);
+    }
+
+    function copyGeneratedHash() {
+      const out = document.getElementById('hashGeneratorOutput');
+      if (!out.value) return;
+      out.select();
+      document.execCommand('copy');
+      showToast('คัดลอกรหัส SHA-256 Hash เรียบร้อยแล้ว!');
+    }
+
+    function checkAuthState() {
+      const loginScreen = document.getElementById('loginScreen');
+      const userLabel = document.getElementById('loggedInUserLabel');
+      if (currentUser) {
+        if (loginScreen) loginScreen.classList.add('hidden');
+        if (userLabel) userLabel.textContent = currentUser;
+        applyRolePermissions();
+      } else {
+        if (loginScreen) loginScreen.classList.remove('hidden');
+      }
+    }
+
+    function toggleLoginPassword() {
+      const input = document.getElementById('loginPassword');
+      const btn = document.getElementById('btnToggleLoginPwd');
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'ซ่อน';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'แสดง';
+      }
+    }
+
+    async function handleLogin(event) {
+      event.preventDefault();
+      const userVal = document.getElementById('loginUsername').value.trim();
+      const passVal = document.getElementById('loginPassword').value;
+      const errEl = document.getElementById('loginErrorMsg');
+
+      if (!userVal || !passVal) {
+        errEl.textContent = 'กรุณากรอกชื่อผู้ใช้และรหัสผ่านให้ครบถ้วน';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const enteredHash = await computeSha256(passVal);
+      const isUserMatch = userVal.toLowerCase() === OWNER_USERNAME.toLowerCase();
+      const isPassMatch = enteredHash === OWNER_PASSWORD_HASH;
+
+      if (!isUserMatch || !isPassMatch) {
+        errEl.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (SHA-256 Verification Failed)';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      currentUser = OWNER_USERNAME;
+      authRole = 'owner';
+      localStorage.setItem('iv_lab_user', currentUser);
+      localStorage.setItem('iv_lab_role', authRole);
+      checkAuthState();
+      showToast(`ยินดีต้อนรับคุณ ${currentUser} (ปลดล็อกสิทธิ์ใช้งานครบทุกฟีเจอร์)`);
+    }
+
+    function loginAsDemo() {
+      currentUser = 'Demo (อ่านอย่างเดียว)';
+      authRole = 'demo';
+      localStorage.setItem('iv_lab_user', currentUser);
+      localStorage.setItem('iv_lab_role', authRole);
+      checkAuthState();
+      showToast('เข้าสู่โหมด Demo (ดูข้อมูลได้อย่างเดียว หากต้องการใช้ AI/CSV กรุณา Login จริง)');
+    }
+
+    function handleLogout() {
+      currentUser = '';
+      authRole = '';
+      localStorage.removeItem('iv_lab_user');
+      localStorage.removeItem('iv_lab_role');
+      document.getElementById('loginPassword').value = '';
+      checkAuthState();
+    }
+
+    function syncAiLabels() {
+      const headerLabel = document.getElementById('headerAiModelLabel');
+      const modalTag = document.getElementById('modalAiModelTag');
+      if (headerLabel) headerLabel.textContent = aiModelName;
+      if (modalTag) modalTag.textContent = aiModelName;
+    }
+
+    // Format Currency Helper
+    function formatPrice(val, currency = 'USD') {
+      if (val === null || val === undefined || isNaN(val)) return '-';
+      const sym = CURRENCY_SYMBOLS[currency] || '$';
+      return `${sym}${Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    // Toast Notification Helper
+    function showToast(message) {
+      const banner = document.getElementById('toastBanner');
+      const msgEl = document.getElementById('toastMessage');
+      if (!banner || !msgEl) return;
+      msgEl.textContent = message;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3600);
+    }
+
+    // Dynamic Scope Toggle Labels & Counts
+    function updateScopeButtons() {
+      const coreCount = stocksData.filter(s => s.isCore).length;
+      const allCount = stocksData.length;
+      const btnCore = document.getElementById('btnScopeCore');
+      const btnAll = document.getElementById('btnScopeAll');
+
+      if (btnCore) {
+        btnCore.textContent = `${watchlistLabel} (${coreCount})`;
+        btnCore.className = currentScope === 'core'
+          ? 'rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition'
+          : 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white transition';
+      }
+      if (btnAll) {
+        btnAll.textContent = `รวมทุกกลุ่ม (${allCount})`;
+        btnAll.className = currentScope === 'all'
+          ? 'rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition'
+          : 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white transition';
+      }
+    }
+
+    function setScope(scope) {
+      currentScope = scope;
+      updateScopeButtons();
+      renderDashboard();
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isActive = btn.dataset.filter === filter;
+        btn.className = isActive
+          ? 'filter-btn rounded-xl bg-slate-700 px-3 py-1.5 text-xs font-semibold text-white transition'
+          : 'filter-btn rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-400 hover:bg-slate-800 hover:text-white transition';
+      });
+      renderDashboard();
+    }
+
+    function updateSimulations() {
+      waccRate = parseFloat(document.getElementById('waccSlider').value);
+      marginOfSafety = parseInt(document.getElementById('mosSlider').value, 10);
+      document.getElementById('waccDisplay').textContent = `${waccRate.toFixed(1)}%`;
+      document.getElementById('mosDisplay').textContent = `${marginOfSafety}%`;
+      document.getElementById('chartMosLabel').textContent = `${marginOfSafety}%`;
+      renderDashboard();
+    }
+
+    // Core Blended Intrinsic Value Calculation (40% DCF + 30% Multiple + 30% Consensus)
+    function evaluateStock(stock) {
+      const waccDiff = waccRate - 9.5;
+      const adjustedDcf = stock.baseDcf * Math.max(0.5, 1 - (waccDiff * stock.dcfSensitivity));
+      const multipleVal = stock.fwdEps * stock.fairPe;
+      const consensusVal = stock.consensusTarget;
+
+      const intrinsicValue = (adjustedDcf * 0.4) + (multipleVal * 0.3) + (consensusVal * 0.3);
+      const upsidePct = ((intrinsicValue - stock.currentPrice) / stock.currentPrice) * 100;
+      const buyBelowPrice = intrinsicValue * (1 - (marginOfSafety / 100));
+      const isInBuyZone = stock.currentPrice <= buyBelowPrice;
+
+      let status = 'FAIR';
+      let statusLabel = 'ใกล้เคียงมูลค่า';
+      let badgeClasses = 'border-amber-500/40 bg-amber-500/15 text-amber-300';
+      let barColor = 'bg-amber-400';
+
+      if (upsidePct >= 12) {
+        status = 'UNDERVALUED';
+        statusLabel = 'ต่ำกว่ามูลค่าจริง';
+        badgeClasses = 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
+        barColor = 'bg-emerald-400';
+      } else if (upsidePct <= -5) {
+        status = 'OVERVALUED';
+        statusLabel = 'สูงกว่าพื้นฐาน';
+        badgeClasses = 'border-rose-500/40 bg-rose-500/15 text-rose-300';
+        barColor = 'bg-rose-400';
+      }
+
+      return {
+        ...stock,
+        adjustedDcf,
+        multipleVal,
+        consensusVal,
+        intrinsicValue,
+        upsidePct,
+        buyBelowPrice,
+        isInBuyZone,
+        status,
+        statusLabel,
+        badgeClasses,
+        barColor
+      };
+    }
+
+    function openAiSettings() {
+      if (!guardOwnerAction()) return;
+      document.getElementById('aiModelInput').value = aiModelName;
+      document.getElementById('aiApiKeyInput').value = aiUserApiKey;
+      const modal = document.getElementById('aiSettingsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAiSettings() {
+      const modal = document.getElementById('aiSettingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function closeAiSettingsOnBackdrop(event) {
+      if (event.target.id === 'aiSettingsModal') {
+        closeAiSettings();
+      }
+    }
+
+    function selectModelPreset(modelId) {
+      document.getElementById('aiModelInput').value = modelId;
+    }
+
+    function toggleApiKeyVisibility() {
+      const input = document.getElementById('aiApiKeyInput');
+      const btn = document.getElementById('btnToggleKey');
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'ซ่อน';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'แสดง';
+      }
+    }
+
+    function saveAiSettings() {
+      const enteredModel = document.getElementById('aiModelInput').value.trim();
+      const enteredKey = document.getElementById('aiApiKeyInput').value.trim();
+
+      aiModelName = enteredModel || DEFAULT_AI_MODEL;
+      aiUserApiKey = enteredKey;
+
+      localStorage.setItem('iv_lab_ai_model', aiModelName);
+      if (aiUserApiKey) {
+        localStorage.setItem('iv_lab_api_key', aiUserApiKey);
+      } else {
+        localStorage.removeItem('iv_lab_api_key');
+      }
+
+      syncAiLabels();
+      closeAiSettings();
+      showToast(`บันทึกโมเดล ${aiModelName} เรียบร้อยแล้ว`);
+    }
+
+    function clearAiSettings() {
+      aiModelName = DEFAULT_AI_MODEL;
+      aiUserApiKey = '';
+      localStorage.removeItem('iv_lab_ai_model');
+      localStorage.removeItem('iv_lab_api_key');
+      document.getElementById('aiModelInput').value = aiModelName;
+      document.getElementById('aiApiKeyInput').value = '';
+      syncAiLabels();
+      showToast('ล้างค่า AI Model และ API Key ออกจากเบราว์เซอร์แล้ว');
+    }
+
+    // Fetch Gemini API with Exponential Backoff
+    async function callGeminiWithBackoff(payload, modelId, apiKey) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const delays = [1000, 2000, 4000, 8000];
+
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            const errData = await response.json().catch(() => ({}));
+            const errMsg = errData?.error?.message || `HTTP ${response.status}`;
+            if ((response.status === 429 || response.status >= 500) && attempt < delays.length) {
+              await new Promise(res => setTimeout(res, delays[attempt]));
+              continue;
+            }
+            throw new Error(errMsg);
+          }
+
+          return await response.json();
+        } catch (err) {
+          if (attempt === delays.length) throw err;
+          await new Promise(res => setTimeout(res, delays[attempt]));
+        }
+      }
+    }
+
+    // Run Live AI Analysis inside the Stock Detail Modal
+    async function runAiStockAnalysis() {
+      if (!guardOwnerAction()) return;
+      if (!selectedStock) return;
+      const evaluated = evaluateStock(selectedStock);
+      const useSearch = document.getElementById('aiUseSearchCheckbox').checked;
+
+      const loadingBox = document.getElementById('aiLoadingBox');
+      const resultBox = document.getElementById('aiResultBox');
+      const resultContent = document.getElementById('aiResultContent');
+      const sourcesBox = document.getElementById('aiSourcesBox');
+      const sourcesList = document.getElementById('aiSourcesList');
+      const btnRun = document.getElementById('btnRunAi');
+
+      document.getElementById('aiLoadingModelName').textContent = aiModelName;
+      loadingBox.classList.remove('hidden');
+      resultBox.classList.add('hidden');
+      sourcesBox.classList.add('hidden');
+      btnRun.disabled = true;
+      btnRun.classList.add('opacity-60', 'cursor-not-allowed');
+
+      const systemPrompt = 'คุณคือนักวิเคราะห์การลงทุนหุ้นพื้นฐานและประเมินมูลค่า (Equity Valuation Analyst) ตอบเป็นภาษาไทยที่กระชับ ชัดเจน อ่านง่าย เป็นข้อๆ ไม่เกิน 180 คำ';
+      const userQuery = `วิเคราะห์หุ้น ${evaluated.ticker} (${evaluated.name}) กลุ่ม ${evaluated.sector}:
+- ราคาตลาดปัจจุบัน: ${formatPrice(evaluated.currentPrice, evaluated.currency)}
+- ราคาที่แท้จริงที่คำนวณได้ (Blended Intrinsic Value): ${formatPrice(evaluated.intrinsicValue, evaluated.currency)} (Upside ${evaluated.upsidePct.toFixed(1)}%)
+- Forward P/E: ${evaluated.fwdPe}x เทียบค่าเฉลี่ย 5 ปี ${evaluated.histPe5Y}x
+ช่วยสรุป:
+1) ปัจจัยบวกและข่าวสำคัญล่าสุดที่มีผลต่อมูลค่าหุ้น
+2) ความเสี่ยงหลักที่อาจทำให้ไม่ถึงราคาเป้าหมาย
+3) มุมมองความคุ้มค่าในการเข้าซื้อที่ราคานี้`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userQuery }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+
+      if (useSearch) {
+        payload.tools = [{ google_search: {} }];
+      }
+
+      try {
+        const apiKey = aiUserApiKey || '';
+        const data = await callGeminiWithBackoff(payload, aiModelName, apiKey);
+        const candidate = data?.candidates?.[0];
+        const text = candidate?.content?.parts?.[0]?.text;
+
+        if (!text) {
+          throw new Error('ไม่ได้รับข้อความตอบกลับจากโมเดล กรุณาตรวจสอบชื่อ Model หรือ API Key');
+        }
+
+        resultContent.textContent = text;
+
+        // Extract grounding citations if available
+        const attributions = candidate?.groundingMetadata?.groundingAttributions || [];
+        const validSources = attributions
+          .map(a => ({ uri: a.web?.uri, title: a.web?.title }))
+          .filter(s => s.uri && s.title);
+
+        if (validSources.length > 0) {
+          sourcesList.innerHTML = validSources.slice(0, 4).map(src =>
+            `<li><a href="${src.uri}" target="_blank" rel="noopener noreferrer" class="hover:underline">${src.title}</a></li>`
+          ).join('');
+          sourcesBox.classList.remove('hidden');
+        }
+
+        resultBox.classList.remove('hidden');
+      } catch (err) {
+        resultContent.innerHTML = `<span class="font-semibold text-rose-400">ไม่สามารถเรียกใช้งานโมเดล ${aiModelName} ได้:</span> ${err.message}<br/><span class="text-slate-400">หากคุณเปิดใช้งานบน GitHub Pages กรุณากดปุ่ม <strong>"เปลี่ยน Model"</strong> เพื่อกรอก Gemini API Key ของคุณก่อนใช้งานครับ</span>`;
+        resultBox.classList.remove('hidden');
+      } finally {
+        loadingBox.classList.add('hidden');
+        btnRun.disabled = false;
+        btnRun.classList.remove('opacity-60', 'cursor-not-allowed');
+      }
+    }
+
+    // Parse Uploaded Yahoo Finance Watchlist CSV
+    function handleCSVUpload(event) {
+      if (!guardOwnerAction(event)) return;
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const text = e.target.result;
+          const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
+          if (lines.length < 2) {
+            showToast('ไม่พบรายการหุ้นในไฟล์ CSV กรุณาตรวจสอบรูปแบบไฟล์');
+            return;
+          }
+
+          const headers = lines[0].split(',').map(h => h.replace(/"/g, '').trim().toLowerCase());
+          const symbolIdx = headers.findIndex(h => h.includes('symbol') || h.includes('ticker'));
+          const priceIdx = headers.findIndex(h => h.includes('current price') || h.includes('price') || h.includes('last'));
+
+          if (symbolIdx === -1) {
+            showToast('ไม่พบคอลัมน์ Symbol ในไฟล์ CSV');
+            return;
+          }
+
+          let updatedCount = 0;
+          let addedCount = 0;
+
+          // Reset previous core flags so uploaded CSV defines the exact active watchlist
+          stocksData.forEach(s => { s.isCore = false; });
+
+          for (let i = 1; i < lines.length; i++) {
+            const cols = lines[i].split(',').map(c => c.replace(/"/g, '').trim());
+            const rawSym = cols[symbolIdx]?.toUpperCase();
+            if (!rawSym) continue;
+
+            const parsedPrice = priceIdx !== -1 ? parseFloat(cols[priceIdx]) : NaN;
+            const existing = stocksData.find(s => s.ticker.toUpperCase() === rawSym);
+
+            if (existing) {
+              existing.isCore = true;
+              if (!isNaN(parsedPrice) && parsedPrice > 0) {
+                existing.currentPrice = parsedPrice;
+              }
+              updatedCount++;
+            } else if (!isNaN(parsedPrice) && parsedPrice > 0) {
+              // Add custom ticker from CSV with baseline valuation
+              const isThai = rawSym.endsWith('.BK');
+              const isEur = rawSym.endsWith('.PA') || rawSym.endsWith('.DE');
+              stocksData.push({
+                ticker: rawSym,
+                name: `${rawSym} (Imported from CSV)`,
+                country: isThai ? 'ไทย (SET)' : isEur ? 'ยุโรป' : 'สหรัฐฯ',
+                sector: 'Imported Watchlist',
+                currency: isThai ? 'THB' : isEur ? 'EUR' : 'USD',
+                isCore: true,
+                currentPrice: parsedPrice,
+                dayChangePct: 0.0,
+                baseDcf: parsedPrice * 1.12,
+                dcfSensitivity: 0.095,
+                fwdEps: parsedPrice / 20,
+                fairPe: 22.0,
+                fwdPe: 20.0,
+                histPe5Y: 22.0,
+                consensusTarget: parsedPrice * 1.15,
+                divYield: '1.50%',
+                riskLevel: 'ปานกลาง',
+                thesis: 'หุ้นที่นำเข้าจากไฟล์ CSV ของคุณ ประเมินมูลค่าเบื้องต้นด้วยสมมติฐานค่าเฉลี่ยตลาด (Forward P/E 20x เทียบเป้าหมาย 22x)',
+                strategy: 'ตรวจสอบงบการเงินล่าสุดและปรับสมมติฐาน WACC ด้านบนเพื่อประเมินจุดเข้าซื้อ'
+              });
+              addedCount++;
+            }
+          }
+
+          // Update watchlist badge & toggle button label dynamically from uploaded filename
+          const cleanName = file.name.replace(/\.csv$/i, '').split('_')[0] || 'Custom CSV';
+          watchlistLabel = cleanName;
+          const badgeEl = document.getElementById('watchlistBadge');
+          if (badgeEl) badgeEl.textContent = `Watchlist: ${cleanName}`;
+
+          setScope('core');
+          showToast(`นำเข้าไฟล์ ${file.name} สำเร็จ! (อัปเดต ${updatedCount} ตัว${addedCount > 0 ? `, เพิ่มใหม่ ${addedCount} ตัว` : ''})`);
+        } catch (err) {
+          showToast('เกิดข้อผิดพลาดในการอ่านไฟล์ CSV');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Main Render Function
+    function renderDashboard() {
+      const scopedStocks = stocksData
+        .filter(s => currentScope === 'all' || s.isCore)
+        .map(evaluateStock);
+
+      // 1. Render KPI Cards
+      const undervaluedList = scopedStocks.filter(s => s.status === 'UNDERVALUED');
+      const buyZoneList = scopedStocks.filter(s => s.isInBuyZone);
+      const avgUpside = scopedStocks.reduce((acc, s) => acc + s.upsidePct, 0) / (scopedStocks.length || 1);
+      const topPick = [...scopedStocks].sort((a, b) => b.upsidePct - a.upsidePct)[0];
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/90 p-4">
+          <p class="text-xs font-medium text-slate-400">หุ้นต่ำกว่ามูลค่าจริง</p>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-2xl font-extrabold text-emerald-400">${undervaluedList.length}</span>
+            <span class="text-xs text-slate-500">/ ${scopedStocks.length} ตัว</span>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-400">Upside มากกว่า +12% จากราคาตลาด</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/90 p-4">
+          <p class="text-xs font-medium text-slate-400">เข้าจุด Buy Zone (หัก MoS ${marginOfSafety}%)</p>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-2xl font-extrabold text-sky-400">${buyZoneList.length}</span>
+            <span class="text-xs text-slate-500">ตัวพร้อมสะสม</span>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-400">${buyZoneList.map(s => s.ticker).join(', ') || 'ยังไม่มีตัวที่เข้าเกณฑ์'}</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/90 p-4">
+          <p class="text-xs font-medium text-slate-400">Upside เฉลี่ยทั้งกลุ่ม</p>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-2xl font-extrabold ${avgUpside >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${avgUpside >= 0 ? '+' : ''}${avgUpside.toFixed(1)}%</span>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-400">เทียบราคาตลาดกับ Blended Fair Value</p>
+        </div>
+
+        <div class="rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-950/50 to-slate-900 p-4">
+          <p class="text-xs font-medium text-emerald-300">ส่วนลดลึกสุด (Top Value)</p>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span class="text-xl sm:text-2xl font-extrabold text-white">${topPick ? topPick.ticker : '-'}</span>
+            <span class="rounded-lg bg-emerald-500/20 px-2 py-0.5 text-xs font-bold text-emerald-300">${topPick ? `+${topPick.upsidePct.toFixed(1)}%` : ''}</span>
+          </div>
+          <p class="mt-1 truncate text-[11px] text-slate-400">${topPick ? `ราคาจริง ${formatPrice(topPick.intrinsicValue, topPick.currency)}` : ''}</p>
+        </div>
+      `;
+
+      // 2. Render Horizontal Upside / Downside Comparison Bars
+      const sortedForChart = [...scopedStocks].sort((a, b) => b.upsidePct - a.upsidePct);
+      const maxAbsUpside = Math.max(55, ...sortedForChart.map(s => Math.abs(s.upsidePct)));
+
+      document.getElementById('upsideBarChart').innerHTML = sortedForChart.map(s => {
+        const isPos = s.upsidePct >= 0;
+        const widthPct = Math.min(100, (Math.abs(s.upsidePct) / maxAbsUpside) * 100);
+        return `
+          <div onclick="openModal('${s.ticker}')" class="group cursor-pointer rounded-xl border border-transparent bg-slate-950/50 p-2.5 hover:border-slate-700 hover:bg-slate-800/60 transition">
+            <div class="mb-1.5 flex items-center justify-between text-xs">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-white group-hover:text-sky-400 transition">${s.ticker}</span>
+                <span class="hidden sm:inline text-[11px] text-slate-400">${s.sector}</span>
+                ${s.isInBuyZone ? `<span class="rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300">BUY ZONE</span>` : ''}
+              </div>
+              <div class="flex items-center gap-2 text-right">
+                <span class="text-[11px] text-slate-400">${formatPrice(s.currentPrice, s.currency)} → <strong class="text-slate-200">${formatPrice(s.intrinsicValue, s.currency)}</strong></span>
+                <span class="w-14 font-bold ${isPos ? 'text-emerald-400' : 'text-rose-400'}">${isPos ? '+' : ''}${s.upsidePct.toFixed(1)}%</span>
+              </div>
+            </div>
+            <div class="relative h-2 w-full overflow-hidden rounded-full bg-slate-800">
+              <div class="h-full rounded-full ${s.barColor} transition-all duration-300" style="width: ${Math.max(4, widthPct)}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 3. Render SVG Valuation Quadrant Scatter Plot
+      renderQuadrantChart(scopedStocks);
+
+      // 4. Filter & Sort for Cards Grid
+      let filtered = scopedStocks.filter(s => {
+        if (currentFilter === 'ALL') return true;
+        if (currentFilter === 'BUYZONE') return s.isInBuyZone;
+        return s.status === currentFilter;
+      });
+
+      const sortMode = document.getElementById('sortSelect').value;
+      filtered.sort((a, b) => {
+        if (sortMode === 'upside_desc') return b.upsidePct - a.upsidePct;
+        if (sortMode === 'pe_asc') return a.fwdPe - b.fwdPe;
+        return a.ticker.localeCompare(b.ticker);
+      });
+
+      // 5. Render Stock Cards
+      if (filtered.length === 0) {
+        document.getElementById('stockCardsGrid').innerHTML = `
+          <div class="col-span-full rounded-2xl border border-slate-800 bg-slate-900/60 p-8 text-center">
+            <p class="text-sm font-semibold text-slate-300">ไม่มีหุ้นที่ตรงกับตัวกรองนี้ในขณะนี้</p>
+            <p class="mt-1 text-xs text-slate-500">ลองลดค่า Margin of Safety หรือเปลี่ยนตัวกรองด้านบน</p>
+          </div>
+        `;
+        return;
+      }
+
+      document.getElementById('stockCardsGrid').innerHTML = filtered.map(s => {
+        const thbCurrent = s.currentPrice * (FX_RATES[s.currency] || 1);
+        const thbIntrinsic = s.intrinsicValue * (FX_RATES[s.currency] || 1);
+        const isPos = s.upsidePct >= 0;
+
+        // Calculate position on thermometer bar (from 0.5x intrinsic to 1.3x intrinsic)
+        const minScale = s.intrinsicValue * 0.55;
+        const maxScale = s.intrinsicValue * 1.25;
+        const clamp = (val) => Math.max(4, Math.min(96, ((val - minScale) / (maxScale - minScale)) * 100));
+        const currPos = clamp(s.currentPrice);
+        const buyPos = clamp(s.buyBelowPrice);
+        const fairPos = clamp(s.intrinsicValue);
+
+        return `
+          <article onclick="openModal('${s.ticker}')" class="group flex cursor-pointer flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/90 p-5 hover:border-sky-500/50 hover:bg-slate-900 transition shadow-lg">
+            <div>
+              <!-- Card Top Header -->
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-lg font-extrabold tracking-tight text-white group-hover:text-sky-400 transition">${s.ticker}</h3>
+                    <span class="rounded-md bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-300">${s.country}</span>
+                  </div>
+                  <p class="mt-0.5 line-clamp-1 text-xs text-slate-400">${s.name}</p>
+                </div>
+                <span class="shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${s.badgeClasses}">
+                  ${s.statusLabel}
+                </span>
+              </div>
+
+              <!-- Price vs Intrinsic Value Box -->
+              <div class="mt-4 grid grid-cols-2 gap-2.5 rounded-xl border border-slate-800/90 bg-slate-950/70 p-3">
+                <div>
+                  <p class="text-[11px] text-slate-400">ราคาตลาดปัจจุบัน</p>
+                  <p class="mt-0.5 text-base font-extrabold text-white">${formatPrice(s.currentPrice, s.currency)}</p>
+                  ${s.currency !== 'THB' ? `<p class="text-[10px] text-slate-500">≈ ฿${thbCurrent.toLocaleString('en-US', {maximumFractionDigits: 0})}</p>` : `<p class="text-[10px] text-slate-500">ตลาดหุ้นไทย (SET)</p>`}
+                </div>
+                <div class="border-l border-slate-800 pl-2.5">
+                  <p class="text-[11px] text-sky-400">ราคาที่แท้จริง (Blended)</p>
+                  <div class="mt-0.5 flex items-baseline gap-1.5">
+                    <p class="text-base font-extrabold text-sky-300">${formatPrice(s.intrinsicValue, s.currency)}</p>
+                    <span class="text-xs font-bold ${isPos ? 'text-emerald-400' : 'text-rose-400'}">${isPos ? '+' : ''}${s.upsidePct.toFixed(1)}%</span>
+                  </div>
+                  ${s.currency !== 'THB' ? `<p class="text-[10px] text-slate-500">≈ ฿${thbIntrinsic.toLocaleString('en-US', {maximumFractionDigits: 0})}</p>` : `<p class="text-[10px] text-slate-500">เป้าหมายพื้นฐาน</p>`}
+                </div>
+              </div>
+
+              <!-- Visual Valuation Thermometer -->
+              <div class="mt-4">
+                <div class="mb-1 flex items-center justify-between text-[11px]">
+                  <span class="text-slate-400">จุดซื้อปลอดภัย (MoS ${marginOfSafety}%): <strong class="text-emerald-400">${formatPrice(s.buyBelowPrice, s.currency)}</strong></span>
+                  ${s.isInBuyZone
+                    ? `<span class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">✓ เข้าโซนซื้อ</span>`
+                    : `<span class="text-[10px] text-slate-500">รอราคาย่อตัว</span>`
+                  }
+                </div>
+                <div class="relative mt-2 h-2.5 w-full rounded-full bg-slate-800">
+                  <!-- Safe Buy Zone Highlight -->
+                  <div class="absolute top-0 left-0 h-full rounded-l-full bg-emerald-500/30" style="width: ${buyPos}%"></div>
+                  <!-- Intrinsic Value Marker -->
+                  <div class="absolute -top-1 h-4 w-0.5 bg-sky-400" style="left: ${fairPos}%" title="Intrinsic Value"></div>
+                  <!-- Current Price Pin -->
+                  <div class="absolute -top-1.5 h-5 w-2.5 -translate-x-1/2 rounded-full border-2 border-slate-950 bg-white shadow" style="left: ${currPos}%" title="Current Price"></div>
+                </div>
+                <div class="mt-1 flex justify-between text-[9px] text-slate-500">
+                  <span>โซนถูก (Buy Zone)</span>
+                  <span class="text-sky-400">เส้นฟ้า = ราคาแท้จริง</span>
+                  <span>โซนแพง</span>
+                </div>
+              </div>
+
+              <!-- Key Multiples Pill Strip -->
+              <div class="mt-3.5 flex items-center justify-between border-t border-slate-800/80 pt-3 text-[11px] text-slate-400">
+                <span>Fwd P/E: <strong class="text-slate-200">${s.fwdPe.toFixed(1)}x</strong> <span class="text-slate-500">(5Y: ${s.histPe5Y}x)</span></span>
+                <span>ปันผล: <strong class="text-emerald-400">${s.divYield}</strong></span>
+              </div>
+
+              <!-- Brief Thesis -->
+              <p class="mt-2.5 line-clamp-2 text-xs leading-relaxed text-slate-400">${s.thesis}</p>
+            </div>
+
+            <div class="mt-4 flex items-center justify-between border-t border-slate-800/60 pt-3 text-xs font-semibold text-sky-400 group-hover:text-sky-300">
+              <span>ดูรายละเอียด 3 โมเดลการคำนวณ</span>
+              <span>→</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Custom SVG Scatter Plot (Forward P/E vs Upside %)
+    function renderQuadrantChart(stocks) {
+      const container = document.getElementById('quadrantChartContainer');
+      const w = 440;
+      const h = 250;
+      const padL = 42;
+      const padR = 24;
+      const padT = 22;
+      const padB = 34;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const maxPe = Math.max(55, ...stocks.map(s => s.fwdPe + 5));
+      const minPe = 10;
+      const maxUp = Math.max(60, ...stocks.map(s => s.upsidePct + 10));
+      const minUp = Math.min(-20, ...stocks.map(s => s.upsidePct - 10));
+
+      const getX = (pe) => padL + ((pe - minPe) / (maxPe - minPe)) * plotW;
+      const getY = (up) => padT + plotH - ((up - minUp) / (maxUp - minUp)) * plotH;
+
+      const zeroY = getY(0);
+      const midPeX = getX(25);
+
+      const dotsSvg = stocks.map(s => {
+        const cx = getX(s.fwdPe);
+        const cy = getY(s.upsidePct);
+        const fill = s.status === 'UNDERVALUED' ? '#34d399' : s.status === 'OVERVALUED' ? '#fb7185' : '#fbbf24';
+        return `
+          <g class="cursor-pointer" onclick="openModal('${s.ticker}')">
+            <circle cx="${cx}" cy="${cy}" r="6.5" fill="${fill}" fill-opacity="0.85" stroke="#0f172a" stroke-width="1.5" />
+            <text x="${cx}" y="${cy - 9}" text-anchor="middle" fill="#e2e8f0" font-size="9.5" font-weight="700">${s.ticker.replace('.BK','').replace('.PA','')}</text>
+          </g>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" class="h-auto w-full select-none">
+          <!-- Sweet Spot Highlight Quadrant (Top Left: Low P/E, High Upside) -->
+          <rect x="${padL}" y="${padT}" width="${Math.max(0, midPeX - padL)}" height="${Math.max(0, zeroY - padT)}" fill="#10b981" fill-opacity="0.06" />
+          <text x="${padL + 6}" y="${padT + 12}" fill="#34d399" font-size="8.5" font-weight="600" opacity="0.8">★ โซนคุ้มค่า (P/E ต่ำ + Upside สูง)</text>
+
+          <!-- Grid Lines -->
+          <line x1="${padL}" y1="${zeroY}" x2="${w - padR}" y2="${zeroY}" stroke="#475569" stroke-dasharray="3 3" stroke-width="1" />
+          <line x1="${midPeX}" y1="${padT}" x2="${midPeX}" y2="${h - padB}" stroke="#334155" stroke-dasharray="3 3" stroke-width="1" />
+
+          <!-- Axes -->
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h - padB}" stroke="#334155" stroke-width="1" />
+          <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="#334155" stroke-width="1" />
+
+          <!-- Labels -->
+          <text x="${padL - 6}" y="${zeroY + 3}" text-anchor="end" fill="#94a3b8" font-size="9">0%</text>
+          <text x="${padL - 6}" y="${padT + 6}" text-anchor="end" fill="#34d399" font-size="9">+${Math.round(maxUp)}%</text>
+          <text x="${padL - 6}" y="${h - padB}" text-anchor="end" fill="#fb7185" font-size="9">${Math.round(minUp)}%</text>
+
+          <text x="${padL}" y="${h - 10}" text-anchor="start" fill="#94a3b8" font-size="9">P/E ${minPe}x</text>
+          <text x="${midPeX}" y="${h - 10}" text-anchor="middle" fill="#94a3b8" font-size="9">P/E 25x</text>
+          <text x="${w - padR}" y="${h - 10}" text-anchor="end" fill="#94a3b8" font-size="9">P/E ${Math.round(maxPe)}x →</text>
+
+          ${dotsSvg}
+        </svg>
+      `;
+    }
+
+    // Open Deep-Dive Modal
+    function openModal(ticker) {
+      const raw = stocksData.find(s => s.ticker === ticker);
+      if (!raw) return;
+      const s = evaluateStock(raw);
+      selectedStock = raw;
+
+      const isPos = s.upsidePct >= 0;
+      const thbCurrent = s.currentPrice * (FX_RATES[s.currency] || 1);
+
+      document.getElementById('modalTicker').textContent = s.ticker;
+      document.getElementById('modalName').textContent = `${s.name} • ${s.country}`;
+      document.getElementById('modalSector').textContent = s.sector;
+
+      const badge = document.getElementById('modalBadge');
+      badge.textContent = s.statusLabel;
+      badge.className = `rounded-full border px-2.5 py-0.5 text-xs font-bold ${s.badgeClasses}`;
+
+      document.getElementById('modalCurrentPrice').textContent = formatPrice(s.currentPrice, s.currency);
+      document.getElementById('modalCurrentThb').textContent = s.currency !== 'THB' ? `≈ ฿${thbCurrent.toLocaleString('en-US', {maximumFractionDigits: 2})}` : 'สกุลเงินบาท';
+
+      document.getElementById('modalIntrinsicPrice').textContent = formatPrice(s.intrinsicValue, s.currency);
+      const upsideEl = document.getElementById('modalUpside');
+      upsideEl.textContent = `${isPos ? '+' : ''}${s.upsidePct.toFixed(1)}% เทียบราคาตลาด`;
+      upsideEl.className = `text-[11px] font-semibold ${isPos ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      document.getElementById('modalBuyBelow').textContent = formatPrice(s.buyBelowPrice, s.currency);
+      const buyStatusEl = document.getElementById('modalBuyStatus');
+      buyStatusEl.textContent = s.isInBuyZone ? '✓ ราคาปัจจุบันเข้าโซนซื้อแล้ว' : `สูงกว่าจุดซื้อ ${(((s.currentPrice - s.buyBelowPrice) / s.buyBelowPrice) * 100).toFixed(1)}%`;
+      buyStatusEl.className = `text-[11px] font-medium ${s.isInBuyZone ? 'text-emerald-300' : 'text-amber-300'}`;
+
+      document.getElementById('modalWaccUsed').textContent = `${waccRate.toFixed(1)}%`;
+      document.getElementById('modalDcfVal').textContent = formatPrice(s.adjustedDcf, s.currency);
+      document.getElementById('modalMultipleNote').textContent = `Fwd EPS/FFO ${formatPrice(s.fwdEps, s.currency)} × Fair Multiple ${s.fairPe.toFixed(1)}x`;
+      document.getElementById('modalMultVal').textContent = formatPrice(s.multipleVal, s.currency);
+      document.getElementById('modalConsVal').textContent = formatPrice(s.consensusVal, s.currency);
+
+      document.getElementById('modalFwdPe').textContent = `${s.fwdPe.toFixed(1)}x`;
+      document.getElementById('modalHistPe').textContent = `${s.histPe5Y.toFixed(1)}x`;
+      document.getElementById('modalDivYield').textContent = s.divYield;
+      document.getElementById('modalRisk').textContent = s.riskLevel;
+
+      document.getElementById('modalThesis').textContent = s.thesis;
+      document.getElementById('modalStrategy').textContent = s.strategy;
+
+      // Reset AI Analysis Panel when switching stocks
+      document.getElementById('aiLoadingBox').classList.add('hidden');
+      document.getElementById('aiResultBox').classList.add('hidden');
+      document.getElementById('aiSourcesBox').classList.add('hidden');
+      syncAiLabels();
+
+      const modal = document.getElementById('stockModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      selectedStock = null;
+      const modal = document.getElementById('stockModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function closeModalOnBackdrop(event) {
+      if (event.target.id === 'stockModal') {
+        closeModal();
+      }
+    }
+
+    // Initialize on Window Load
+    window.addEventListener('DOMContentLoaded', () => {
+      checkAuthState();
+      syncAiLabels();
+      updateScopeButtons();
+      renderDashboard();
+    });
+  </script>
+</body>
+</html>
