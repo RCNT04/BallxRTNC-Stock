@@ -786,9 +786,9 @@
     let authRole = localStorage.getItem('iv_lab_role') || ''; // 'owner' or 'demo'
 
     // SHA-256 Authentication Configuration (Safe for Public GitHub Repo)
-    // Username: "Ball" | Password: "3345"
+    // Direct Username & Password Check
     const OWNER_USERNAME = 'Ball';
-    const OWNER_PASSWORD_HASH = 'c8191e95679055259939e14a70a03a35197e8e38f052048f60f2d998d77f8096';
+    const OWNER_PASSWORD = '3345';
 
     function isOwnerMode() {
       return authRole === 'owner';
@@ -884,24 +884,14 @@
       }
     }
 
-    async function handleLogin(event) {
+    function handleLogin(event) {
       event.preventDefault();
       const userVal = document.getElementById('loginUsername').value.trim();
-      const passVal = document.getElementById('loginPassword').value;
+      const passVal = document.getElementById('loginPassword').value.trim();
       const errEl = document.getElementById('loginErrorMsg');
 
-      if (!userVal || !passVal) {
-        errEl.textContent = 'กรุณากรอกชื่อผู้ใช้และรหัสผ่านให้ครบถ้วน';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      const enteredHash = await computeSha256(passVal);
-      const isUserMatch = userVal.toLowerCase() === OWNER_USERNAME.toLowerCase();
-      const isPassMatch = enteredHash === OWNER_PASSWORD_HASH;
-
-      if (!isUserMatch || !isPassMatch) {
-        errEl.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (SHA-256 Verification Failed)';
+      if (userVal.toLowerCase() !== OWNER_USERNAME.toLowerCase() || passVal !== OWNER_PASSWORD) {
+        errEl.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
         errEl.classList.remove('hidden');
         return;
       }
@@ -912,7 +902,7 @@
       localStorage.setItem('iv_lab_user', currentUser);
       localStorage.setItem('iv_lab_role', authRole);
       checkAuthState();
-      showToast(`ยินดีต้อนรับคุณ ${currentUser} (ปลดล็อกสิทธิ์ใช้งานครบทุกฟีเจอร์)`);
+      showToast(`ยินดีต้อนรับคุณ ${currentUser}`);
     }
 
     function loginAsDemo() {
